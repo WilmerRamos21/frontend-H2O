@@ -52,7 +52,7 @@ const FormProduct = ({ producto, onClose, onSuccess }) => {
             const res = await fetchData(url, dataToSend, method);
             
             if (res) {
-                toast.success(producto ? "✅ Actualizado" : "✅ Creado");
+                toast.success(producto ? "Actualizado correctamente" : "Creado correctamente");
                 onSuccess();
                 onClose();
             }

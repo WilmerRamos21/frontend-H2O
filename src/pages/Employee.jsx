@@ -2,12 +2,19 @@ import { useState } from "react"
 import { toast } from "react-toastify"
 import { useFetch } from "../hooks/useFetch"
 import { CardViewOrders } from "../components/admin/CardViewOrders";
+import { useNavigate } from "react-router-dom";
 
 import InventoryManagement from "../components/InventoryManagement" 
 
 export const EmployeePage = () => {
     const [activeSection, setActiveSection] = useState('empleado');
     const fetchData = useFetch();
+    const navigate = useNavigate();
+
+        const handleToDashboard = () => {
+        navigate("/");
+
+    };
 
 
 return (
@@ -36,6 +43,12 @@ return (
                     className={`whitespace-nowrap pl-2 md:pl-4 text-left transition-all ${activeSection === "viewOrders" ? "text-blue-600 border-b-2 md:border-b-0 md:border-l-4 border-blue-600 font-bold" : "hover:text-blue-500"}`}
                 >
                     Historial de Ventas
+                </button>
+                <button 
+                    onClick={handleToDashboard} 
+                    className="whitespace-nowrap px-4 py-2 md:pl-4 md:mt-10 text-left text-blue-500 hover:font-bold transition-all"
+                >
+                    ⬅️ Volver al inicio
                 </button>
             </nav>
         </div>

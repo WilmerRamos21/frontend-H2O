@@ -18,11 +18,11 @@ const CardTableProducts = ({ productos, onEdit, onDelete, userRol }) => {
                         
                         {productos.map(p => (
                             <tr key={p._id} className="border-b hover:bg-gray-50 transition">
-                                <td className="p-4 flex items-center gap-3">
+                                <td className="p-6 flex items-center gap-3">
                                     <img src={p.image?.url} className="w-10 h-10 object-contain rounded border" />
                                     <div>
-                                        <p className="font-bold text-gray-800 text-sm">{p.name}</p>
-                                        <p className="text-[10px] text-gray-400 uppercase">{p.brand}</p>
+                                        <p className="font-bold text-gray-800 text-sm w-100">{p.name}</p>
+                                        <p className="text-sm text-gray-400 uppercase">{p.brand}</p>
                                     </div>
                                 </td>
                                 <td className="p-4">
@@ -36,9 +36,9 @@ const CardTableProducts = ({ productos, onEdit, onDelete, userRol }) => {
                                 </td>
                                 <td className="p-4 font-bold text-blue-800">${p.price}</td>
                                 <td className="p-4 text-center space-x-2">
-                                    <button onClick={() => onEdit(p)} className="text-blue-600 hover:text-blue-800">📝</button>
+                                    <button onClick={() => onEdit(p)} className="text-blue-600 hover:text-blue-800">Editar 📝</button>
                                     { userRol === "ADMIN" && (
-                                    <button onClick={() => onDelete(p._id, p.name)} className="text-red-500 hover:text-red-700">🗑️</button>
+                                    <button onClick={() => onDelete(p._id, p.name)} className="text-red-500 hover:text-red-700">Eliminar 🗑️</button>
                                     )}
                                 </td>
                             </tr>

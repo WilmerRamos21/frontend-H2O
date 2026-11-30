@@ -75,7 +75,7 @@ return (
                                 className="absolute right-3 top-2.5 text-sm text-gray-600 hover:text-gray-800"
                                 onClick={() => setShowNuevo(!showNuevo)}
                             >
-                                {showPassword ? "Ocultar" : "Mostrar"}
+                                {showNuevo ? "Ocultar" : "Mostrar"}
                             </button>
                         </div>
 
@@ -91,7 +91,7 @@ return (
                                 className="absolute right-3 top-2.5 text-sm text-gray-600 hover:text-gray-800"
                                 onClick={() => setShowConfirm(!showConfirm)}
                             >
-                                {showPassword ? "Ocultar" : "Mostrar"}
+                                {showConfirm ? "Ocultar" : "Mostrar"}
                             </button>
                             {errors.confirmpassword && <p className="text-red-500 text-xs mt-1 text-left">{errors.confirmpassword.message}</p>}
                         </div>

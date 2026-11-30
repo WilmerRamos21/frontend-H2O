@@ -6,12 +6,18 @@ import { CardCreateUser } from "../components/admin/CardCreateUser";
 import ListarUsuarios from "../components/ListUsers"
 import InventoryManagement from "../components/InventoryManagement" // Este será nuestro gestor de stock
 import { CardViewOrders } from "../components/admin/CardViewOrders";
-
+import { useNavigate } from "react-router-dom";
 
 export const AdministradorPage = () => {
     // Añadimos 'inventario' a las opciones de estado
     const [activeSection, setActiveSection] = useState('administrador');
+    const navigate = useNavigate();
     const fetchData = useFetch();
+
+    const handleToDashboard = () => {
+        navigate("/");
+
+    };
 
     const handleCreateEmployed = async (newData) => {
         const datosParaBackend = {
@@ -43,7 +49,7 @@ return (
                 <div className="w-12 h-12 md:w-16 md:h-16 bg-blue-100 rounded-full flex items-center justify-center text-xl md:text-2xl text-blue-600 font-bold">
                     {"A"}
                 </div>
-                <h2 className="text-lg md:text-xl font-semibold text-gray-700">Panel Admin</h2>
+                <h2 className="text-lg md:text-xl font-semibold text-gray-700">Administrador</h2>
             </div>
             
             {/* Navegación con la nueva opción de Inventario */}
@@ -75,6 +81,12 @@ return (
                         Historial de Ventas
                     </button>
             </nav>
+        <button 
+            onClick={handleToDashboard} 
+            className="whitespace-nowrap px-4 py-2 md:pl-4 md:mt-10 text-left text-blue-500 hover:font-bold transition-all"
+        >
+            ⬅️ Volver al inicio
+        </button>
         </div>
 
         {/* Contenido Principal */}
@@ -118,7 +130,10 @@ return (
                         <CardViewOrders />
                     </div>
                 )}
+                
         </div>
+
     </div>
+    
 );
 };

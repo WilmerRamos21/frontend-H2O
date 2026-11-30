@@ -21,6 +21,9 @@ import storeAuth from "./context/storeAuth"
 import {Footer} from './components/Footer'
 import { PrivacyPage } from "./pages/Privacy"
 import { TermsPage } from "./pages/Terms"
+import { LandingPage } from "./pages/LandingPage"
+import ChatbotWidget from "./components/chatbot/ChatbotWidget"
+
 
 
 
@@ -36,7 +39,7 @@ function App() {
         <Routes>
           {/* Rutas públicas */}
           <Route path="/" element={<HomePage />} />
-          
+          <Route path="/ferreteria-h2o" element ={<LandingPage/>}/>
           <Route path="confirmar/:token" element={<Confirm/>}/>
           <Route path='recuperarpassword' element={<Forgot/>}/>
           <Route path='recuperarpassword/:token' element={<Reset/>}/>
@@ -67,6 +70,8 @@ function App() {
 
         <Footer/>
 
+        {/* Chatbot flotante — disponible en todas las páginas públicas */}
+        <ChatbotWidget />
       </CartProvider>
     </BrowserRouter>
   )

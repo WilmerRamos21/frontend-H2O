@@ -37,6 +37,11 @@ const CardFormProduct = ({
                         <input name="brand" value={formData.brand} onChange={onChange} className="w-full border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none transition" placeholder="Ej: DeWalt" />
                     </div>
 
+                    <div className="md:col-span-2 space-y-2">
+                        <label className="text-sm font-semibold text-gray-700">Descripción *</label>
+                        <input name="description" value={formData.description} onChange={onChange} required className="w-full border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none transition" placeholder="Ej: Este producto cuenta con varias funcionalidades como..." />
+                    </div>
+
                     <div className="space-y-1">
                         <label className="text-sm font-semibold text-gray-700">Categoría *</label>
                         <select name="category" value={formData.category} onChange={onChange} required className="w-full border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none transition bg-white cursor-pointer">
@@ -45,6 +50,7 @@ const CardFormProduct = ({
                             <option value="Plomería">Plomería</option>
                             <option value="Jardinería">Jardinería</option>
                             <option value="Pintura">Pintura</option>
+                            <option value="Ferretería General">Ferretería General</option>
                             {/* ... otras opciones ... */}
                         </select>
                     </div>
@@ -72,6 +78,7 @@ const CardFormProduct = ({
                         <label className="text-sm font-semibold text-gray-700">Stock Disponible</label>
                         <input type="number" name="stock" value={formData.stock} onChange={onChange} className="w-full border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none transition" placeholder="0" />
                     </div>
+
 
                     <div className="md:col-span-2 space-y-1 mt-2 border border-dashed border-gray-200 rounded-lg p-4 bg-gray-50">
                         <label className="text-sm font-semibold text-gray-700 block mb-2">Imagen del Producto</label>

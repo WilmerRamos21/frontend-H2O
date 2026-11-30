@@ -1,9 +1,34 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
+import { useEffect } from 'react';
+import storeProfile from "../../context/storeProfile" // Tu nuevo store
+import { useFetch } from "../../hooks/useFetch";
 
 const MobileMenu = ({ token, rol, logout, setView }) => {
+    const fetchData = useFetch();
     const { cart, setIsOpen } = useCart();
+    const navigate = useNavigate()
     const totalItems = cart?.productos?.reduce((acc, item) => acc + item.quantity, 0) || 0
+
+    const { profile, setProfile} = storeProfile();
+    // 1.5 Cargar el perfil automáticamente al montar la página si el store está vacío
+
+    useEffect(() => {
+            const cargarPerfil = async () => {
+                // Si falta el _id o los datos en el store local
+                if (!token) return
+                try{
+                    const res = await fetchData("perfil", {}, "GET")
+                    if (res){
+                        setProfile(res.user || res)
+                    }
+                }catch(error){
+                    console.error("Error al cargar el perfil: ", error)
+                }
+            };
+
+            cargarPerfil();
+    }, [token]);
 
     return (
         <div className="flex flex-col gap-4 md:hidden p-4">
@@ -33,7 +58,7 @@ const MobileMenu = ({ token, rol, logout, setView }) => {
                             onClick={() => setView(null)}
                             className="text-blue-600 font-bold py-3 border-b border-gray-100 flex items-center gap-2"
                         >
-                            🛠️ Administración
+                            🛠️ Administrador
                         </Link>
                     )}
                     {rol?.toUpperCase() === "EMPLEADO" && (
@@ -50,7 +75,9 @@ const MobileMenu = ({ token, rol, logout, setView }) => {
                         onClick={() => setView(null)}
                         className="text-gray-700 py-3 border-b border-gray-100 flex items-center gap-2"
                     >
-                        👤 Mi cuenta
+                    <span className='font-bold'>
+                        {profile.nombre || "Perfil"}
+                    </span>
                     </Link>
                     <button onClick={logout} className="text-red-500 font-bold py-3 text-left">
                         Cerrar sesión

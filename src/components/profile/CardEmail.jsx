@@ -41,7 +41,7 @@ export const CardEmail = ({ currentEmail, onUpdateEmail }) => {
     // Vista previa (Cerrada)
     if (!isEditing) {
         return (
-            <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border">
+            <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border mb-6">
                 <div className="flex flex-col md:flex-row items-center md:items-start gap-4 md:gap-6 text-center md:text-left">
                     <div className="bg-blue-50 p-4 rounded-full text-blue-600 text-2xl">✉️</div>
                     <div className="flex-1">
@@ -62,13 +62,13 @@ export const CardEmail = ({ currentEmail, onUpdateEmail }) => {
 
     // Vista de Edición (Abierta con mensaje de seguridad)
     return (
-        <div className="bg-white p-8 rounded-xl shadow-sm border">
+        <div className="bg-white p-6 md:p-8 rounded-xl shadow-sm border mb-6">
             <button 
                 type="button"
                 onClick={() => setIsEditing(false)}
                 className="flex items-center text-blue-600 font-bold mb-6 hover:underline transition"
             >
-                <span className="mr-2">←</span> VOLVER
+                <span className="mr-2">←</span> CANCELAR
             </button>
 
             <h1 className="text-2xl font-bold text-gray-800 mb-2">Actualizar Correo Electrónico</h1>

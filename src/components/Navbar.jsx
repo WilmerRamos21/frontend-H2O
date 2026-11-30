@@ -47,7 +47,7 @@ const Navbar = () => {
     }
 
     return (
-        <header className="relative w-full bg-slate-800 shadow-md">
+        <header ref={panelRef} className="relative w-full bg-linear-to-br from-slate-900 via-blue-950 to-slate-900 shadow-md">
             <nav className="max-w-7xl mx-auto flex justify-between items-center px-4 py-2">
                 
                 {/* Logo */}
@@ -63,7 +63,9 @@ const Navbar = () => {
                             className="h-12 w-auto md:h-16 lg:h-20 object-contain transition-transform hover:scale-105" 
                         />
                     </Link>
+                    
                 </div>
+
 
 
                 {/* MENÚ ESCRITORIO (Extraído a componente) */}
@@ -72,27 +74,23 @@ const Navbar = () => {
                     rol={rol} 
                     logout={logout} 
                     setView={setView} 
-                    location={location} 
+                    location={location}
+                    
                 />
 
                 {/* BOTÓN HAMBURGUESA (Móvil) */}
                 <div className="md:hidden flex items-center">
                     <button 
                         type="button"
-                        onClick={() => {
-                            if (view === "menu"){
-                                setView(null)
-                            } else{
-                                setView("menu")
-                            }
-                        }} 
+                        onClick={() =>  toggleView("menu")
+                        } 
                         className="p-2 z-70 relative touch-manipulation"
                     >
                         <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             {view === "menu" ? (
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12 "/>
                             ) : (
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-16 6h16" />
                             )}
                         </svg>
                     </button>
@@ -102,12 +100,12 @@ const Navbar = () => {
             {/* PANEL DESPLEGABLE DINÁMICO */}
             {view && (
                 <div className="absolute top-full left-0 w-full bg-white border-b border-gray-300 shadow-xl z-50 animate-slide-down">
-                    <div ref={panelRef} className="max-w-md mx-auto p-6 relative">
+                    <div className="max-w-md mx-auto p-6 relative">
                         <button 
                             onClick={() => {
                                 setView(null);
                             }} 
-                            className="hidden md:block absolute top-2 right-4 text-gray-400 text-3xl hover:text-gray-600 transition-colors"
+                            className="hidden md:block absolute top-2 right-4 text-gray-400 text-4xl hover:text-gray-600 transition-colors"
                         >
                             &times;
                         </button>

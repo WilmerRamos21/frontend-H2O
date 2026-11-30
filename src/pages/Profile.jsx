@@ -9,12 +9,23 @@ import userAddressStore from "../context/storeAddress";
 import storeProfile from "../context/storeProfile"; // Tu nuevo store
 
 import { useFetch } from "../hooks/useFetch";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useState, useEffect } from 'react';
 
 export const ProfilePage = () => {
-    const [activeSection, setActiveSection] = useState("perfil");
+    const navigate = useNavigate();
+    const location = useLocation()
+
+    const [activeSection, setActiveSection] = useState(location.state?.section || "perfil");
+
+    useEffect(() => {
+        if (location.state?.section){
+            setActiveSection(location.state.section)
+            window.history.replaceState({}, document.title)
+        }
+    }, [location.state])
+    
 
     // 1. Extraemos estados y funciones de los stores
     const { addresses, setAddresses} = userAddressStore();
@@ -22,7 +33,7 @@ export const ProfilePage = () => {
     const { profile, setProfile, clearProfile} = storeProfile();
     
     const fetchData = useFetch();
-    const navigate = useNavigate();
+
 
     // 1.5 Cargar el perfil automáticamente al montar la página si el store está vacío
     useEffect(() => {
@@ -43,9 +54,7 @@ export const ProfilePage = () => {
     }, [token]);
 
     // 2. Lógica de Logout sincronizada
-    const handleLogout = () => {
-        logout();
-        clearProfile();
+    const handleToDashboard = () => {
         navigate("/");
 
     };
@@ -155,26 +164,7 @@ return (
                 >
                     Perfil
                 </button>
-                <button 
-                    onClick={() => setActiveSection("seguridad")}
-                    className={`whitespace-nowrap px-4 py-2 md:pl-4 md:py-0 text-left transition-all ${
-                        activeSection === "seguridad" 
-                        ? "text-blue-600 border-b-2 md:border-b-0 md:border-l-4 border-blue-600 bg-blue-50 md:bg-transparent" 
-                        : "hover:text-blue-500"
-                    }`}
-                >
-                    Autenticación
-                </button>
-                <button 
-                    onClick={() => setActiveSection("email")}
-                    className={`whitespace-nowrap px-4 py-2 md:pl-4 md:py-0 text-left transition-all ${
-                        activeSection === "email" 
-                        ? "text-blue-600 border-b-2 md:border-b-0 md:border-l-4 border-blue-600 bg-blue-50 md:bg-transparent" 
-                        : "hover:text-blue-500"
-                    }`}
-                >
-                    Correo electrónico
-                </button>
+
                 <button 
                     onClick={() => setActiveSection("direcciones")}
                     className={`whitespace-nowrap px-4 py-2 md:pl-4 md:py-0 text-left transition-all ${
@@ -200,10 +190,10 @@ return (
                 
                 {/* El botón Salir: En móvil lo mantenemos en la línea, en desktop le damos el margen superior */}
                 <button 
-                    onClick={handleLogout} 
-                    className="whitespace-nowrap px-4 py-2 md:pl-4 md:mt-10 text-left text-red-500 hover:font-bold transition-all"
+                    onClick={handleToDashboard} 
+                    className="whitespace-nowrap px-4 py-2 md:pl-4 md:mt-10 text-left text-blue-500 hover:font-bold transition-all"
                 >
-                    Salir
+                    ⬅️ Volver al inicio
                 </button>
             </nav>
         </div>
@@ -213,25 +203,18 @@ return (
         <div className="w-full md:w-3/4 px-0 md:pl-12 mt-6 md:mt-0">
             {activeSection === "perfil" && (
                 <div className="animate-fade-in">
+
                     <h1 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8 text-gray-800">Mi Cuenta</h1>
                     <CardProfile userData={profile} onSave={handleUpdateProfile} />
-                </div>
-            )}
-
-            {activeSection === "seguridad" && (
-                <div className="animate-fade-in">
-                    <h1 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8 text-gray-800">Seguridad</h1>
-                    <CardPassword onUpdatePassword={handleUpdatePassword} />
-                </div>
-            )}
-
-            {activeSection === "email" && (
-                <div className="animate-fade-in">
+                    
                     <h1 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8 text-gray-800">Correo Electrónico</h1>
                     <CardEmail 
                     currentEmail = {profile.email}
-                    onUpdateEmail={handleUpdateEmail} 
-                    />
+                    onUpdateEmail={handleUpdateEmail} />
+
+                    <h1 className="text-2xl md:text-3xl font-bold mb-6 md:mb-8 text-gray-800">Contraseña</h1>
+                    <CardPassword onUpdatePassword={handleUpdatePassword} />
+                    
                 </div>
             )}
 

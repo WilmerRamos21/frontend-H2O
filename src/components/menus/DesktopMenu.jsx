@@ -1,8 +1,41 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext'; // Asegúrate de que la ruta sea correcta
+import { useEffect } from 'react';
+import storeProfile from "../../context/storeProfile" // Tu nuevo store
+import { useFetch } from "../../hooks/useFetch";
 
-const DesktopMenu = ({ token, rol, logout, setView, location }) => {
+const DesktopMenu = ({ token, rol, logout, setView, location}) => {
+    const fetchData = useFetch();
     const { cart, setIsOpen } = useCart();
+    const { profile, setProfile, clearProfile} = storeProfile();
+    const navigate = useNavigate()
+    // 1.5 Cargar el perfil automáticamente al montar la página si el store está vacío
+
+
+    const hanldeToAboutUs = () => {
+        navigate("/ferreteria-h2o")
+    }
+
+    const handleToProducts = () => {
+        navigate("/")
+    }
+
+    useEffect(() => {
+            const cargarPerfil = async () => {
+                // Si falta el _id o los datos en el store local
+                if (!token) return
+                try{
+                    const res = await fetchData("perfil", {}, "GET")
+                    if (res){
+                        setProfile(res.user || res)
+                    }
+                }catch(error){
+                    console.error("Error al cargar el perfil: ", error)
+                }
+            };
+
+            cargarPerfil();
+    }, [token]);
     
     // Calculamos el total de items
     const totalItems = cart?.productos?.reduce((acc, item) => acc + item.quantity, 0) || 0;
@@ -10,6 +43,17 @@ const DesktopMenu = ({ token, rol, logout, setView, location }) => {
     if (!token) {
         return (
             <div className="hidden md:flex items-center gap-6">
+                <button 
+                onClick={hanldeToAboutUs}
+                className="text-white rounded-md bg-indigo-600 py-2 px-3 hover:bg-indigo-700">
+                    Sobre nosotros
+                </button>
+                <button
+                onClick={handleToProducts}
+                className='text-white rounded-md bg-amber-600 py-2 px-3 hover:bg-amber-700'
+                >
+                    Productos
+                </button>
                 <button 
                     onClick={() => setView("login")} 
                     className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 font-medium transition-colors"
@@ -31,7 +75,7 @@ const DesktopMenu = ({ token, rol, logout, setView, location }) => {
             {/* BOTÓN DEL CARRITO (Versión Desktop) */}
             <button
                 onClick={() => setIsOpen(true)}
-                className="relative p-2.5 bg-blue-200 rounded-full hover:bg-sky-500 transition-all shadow-md active:scale-90"
+                className="relative p-2.5 bg-blue-100 rounded-full hover:bg-sky-300 transition-all shadow-md active:scale-90"
             >
                 <span className="text-xl">🛒</span>
                 {totalItems > 0 && (
@@ -46,7 +90,7 @@ const DesktopMenu = ({ token, rol, logout, setView, location }) => {
                     to="/administrador" 
                     className="flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-100 border border-blue-200 transition-all font-bold shadow-sm"
                 >
-                    🛠️ Admin
+                    🛠️ Administrador
                 </Link>
             )}
 
@@ -64,7 +108,9 @@ const DesktopMenu = ({ token, rol, logout, setView, location }) => {
                     to="/perfil" 
                     className="flex items-center gap-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-all font-medium"
                 >
-                    👤 Mi cuenta
+                    <span className='font-bold'>
+                        {profile.nombre || "Perfil"}
+                    </span>
                 </Link>
             )}
 

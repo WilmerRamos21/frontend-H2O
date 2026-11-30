@@ -18,9 +18,11 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
         phone: ""
     }
 
-    if (!isOpen) return null
+    
     const [formData, setFormData] = useState(initialState);
     const [submitting, setSubmitting] = useState(false)
+
+    if (!isOpen) return null
 
         const handleLettersChange = (field) => (e) => {
         const cleanValue = e.target.value
@@ -154,9 +156,10 @@ const RegisterModal = ({ isOpen, onClose, onSwitchToLogin }) => {
 
                 <button
                     type="submit"
+                    disabled={submitting}
                     className="w-full bg-green-600 text-white py-2 rounded font-medium hover:bg-green-700 transition-colors"
                 >
-                    Registrarse
+                    {submitting ? "Registrando..." : "Registrarse"}
                 </button>
             </form>
 
