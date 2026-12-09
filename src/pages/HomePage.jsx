@@ -14,10 +14,20 @@ export const HomePage = () => {
     useEffect(() => {
         const categoriaURL = searchParams.get("category");
 
-        setFiltros((filtrosActuales) => ({
-            ...filtrosActuales,
-            category: categoriaURL || undefined,
-        }));
+        setFiltros((filtrosActuales) => {
+            const nuevosFiltros = {...filtrosActuales}
+
+            if (
+                categoriaURL && 
+                categoriaURL !== "undefined" &&
+                categoriaURL !== "null"
+            ){
+                nuevosFiltros.category = categoriaURL
+            } else{
+                delete nuevosFiltros.category
+            }
+            return nuevosFiltros
+        });
     }, [searchParams]);
     const [panelAbierto, setPanelAbierto] = useState(false);
 
@@ -29,6 +39,7 @@ export const HomePage = () => {
         "Jardinería",
         "Pintura",
         "Ferretería General",
+        "Seguridad Industrial y Personal",
     ];
 
     const limpiarFiltros = () => {

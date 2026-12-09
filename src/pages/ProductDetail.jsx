@@ -70,7 +70,7 @@ export const ProductDetailPage = () => {
                             </div>
                             <button 
                                 onClick={handleComprar}
-                                className={`${!token ? "bg-red-500 cursor-not-allowed border border-black text-white" : "bg-green-400 border border-bloack"} ...`}>
+                                className={`${!token ? "rounded-md bg-gray-500 p-2 hover:bg-red-500 cursor-not-allowed border border-black text-white" : " rounded-md bg-gray-500 text-white p-2 hover:bg-green-400 border border-bloack"} ...`}>
                                 {!token ? "Inicia sesión para comprar" : "Agregar al Carrito"}
                             </button>
                         </div>

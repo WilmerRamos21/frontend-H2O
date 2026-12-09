@@ -39,7 +39,7 @@ const CardFormProduct = ({
 
                     <div className="md:col-span-2 space-y-2">
                         <label className="text-sm font-semibold text-gray-700">Descripción *</label>
-                        <input name="description" value={formData.description} onChange={onChange} required className="w-full border border-gray-200 p-3 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none transition" placeholder="Ej: Este producto cuenta con varias funcionalidades como..." />
+                        <input name="description" value={formData.description} onChange={onChange} required className="w-full border border-gray-200 p-4 rounded-lg focus:ring-2 focus:ring-blue-200 focus:border-blue-400 outline-none transition" placeholder="Ej: Este producto cuenta con varias funcionalidades como..." />
                     </div>
 
                     <div className="space-y-1">
@@ -51,6 +51,8 @@ const CardFormProduct = ({
                             <option value="Jardinería">Jardinería</option>
                             <option value="Pintura">Pintura</option>
                             <option value="Ferretería General">Ferretería General</option>
+                            <option value="Herrajes">Herrajes</option>
+                            <option value="Seguridad Industrial y Personal">Seguridad Industrial y Personal</option>
                             {/* ... otras opciones ... */}
                         </select>
                     </div>

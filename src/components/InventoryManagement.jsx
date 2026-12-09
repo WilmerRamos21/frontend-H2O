@@ -28,7 +28,7 @@ const InventoryManagement = () => {
     const obtenerProductos = async () => {
 
         const res = await fetchData(
-            `productos?page=${paginaActual}&limit=10&name=${encodeURIComponent(busqueda)}`,
+            `productos?page=${paginaActual}&limit=5&name=${encodeURIComponent(busqueda)}`,
             null,
             "GET"
         );
