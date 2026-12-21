@@ -54,13 +54,17 @@ const ChatProductCard = ({ product, onNavigate }) => {
     category,
   } = product;
 
+  const safePrecioFinal = Number(precioFinal ?? price ?? 0);
+  const safePrice = Number(price ?? 0);
+  const safeStock = Number(stock ?? 0);
+
   const handleAddToCart = (e) => {
     e.preventDefault();
     if (!token) {
       toast.info("Por favor, inicia sesión para añadir productos al carrito.");
       return;
     }
-    if (stock === 0) {
+    if (safeStock <= 0) {
       toast.info("Este producto está agotado por el momento.");
       return;
     }
@@ -77,11 +81,12 @@ const ChatProductCard = ({ product, onNavigate }) => {
           </span>
         )}
         <img
-          src={image || "/placeholder.jpg"}
+          src={image || "/H2O.png"}
           alt={name}
           className="h-full w-full object-contain p-2"
           onError={(e) => {
-            e.target.src = "/placeholder.jpg";
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = "/H2O.png";
           }}
         />
       </div>
@@ -101,17 +106,17 @@ const ChatProductCard = ({ product, onNavigate }) => {
         {/* Precios */}
         <div className="flex items-baseline gap-1.5 mt-0.5">
           <span className="text-sm font-black text-[#2563EB]">
-            ${precioFinal.toFixed(2)}
+            ${safePrecioFinal.toFixed(2)}
           </span>
           {discount > 0 && (
             <span className="text-[10px] text-gray-400 line-through">
-              ${price.toFixed(2)}
+              ${safePrice.toFixed(2)}
             </span>
           )}
         </div>
 
         {/* Stock */}
-        <StockBadge stock={stock} />
+        <StockBadge stock={safeStock} />
 
         {/* Acciones */}
         <div className="flex gap-1.5 mt-1.5">
@@ -124,14 +129,14 @@ const ChatProductCard = ({ product, onNavigate }) => {
           </Link>
           <button
             onClick={handleAddToCart}
-            disabled={stock === 0}
+            disabled={safeStock <= 0}
             className={`flex-1 text-[10px] font-bold py-1.5 px-2 rounded-lg transition-colors duration-150 ${
-              stock === 0
+              safeStock <= 0
                 ? "bg-gray-100 text-gray-400 cursor-not-allowed border border-gray-200"
                 : "bg-[#2563EB] text-white hover:bg-[#1d4ed8]"
             }`}
           >
-            {stock === 0 ? "Agotado" : "+ Carrito"}
+            {safeStock <= 0 ? "Agotado" : "+ Carrito"}
           </button>
         </div>
       </div>

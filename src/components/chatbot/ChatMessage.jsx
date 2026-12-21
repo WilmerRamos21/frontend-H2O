@@ -49,18 +49,34 @@ function BotAvatar() {
 }
 
 // ─── Componente de mensaje ────────────────────────────────────────────────────
-const ChatMessage = ({ message, onSendMessage, onCategory, onNavigate }) => {
+const ChatMessage = ({
+  message,
+  onSendMessage,
+  onCategory,
+  onPromptSearch,
+  onRecommend,
+  onRetry,
+  onCatalog,
+  onNavigate,
+}) => {
   const { type, content, timestamp, products, showQuickActions, showNoResultActions, showSupportActions, showCategoryActions } = message;
 
   const isBot = type === "bot";
   const whatsappUrl = getWhatsAppUrl();
 
   const handleRetry = () => {
-    // Foco en el input (se implementa vía evento)
+    if (onRetry) {
+      onRetry();
+      return;
+    }
     document.getElementById("chatbot-input")?.focus();
   };
 
   const handleCatalog = () => {
+    if (onCatalog) {
+      onCatalog();
+      return;
+    }
     onNavigate?.("/");
   };
 
@@ -97,7 +113,9 @@ const ChatMessage = ({ message, onSendMessage, onCategory, onNavigate }) => {
           {showQuickActions && (
             <WelcomeActions
               onSearch={onSendMessage}
+              onPromptSearch={onPromptSearch}
               onCategory={onCategory}
+              onRecommend={onRecommend}
             />
           )}
 

@@ -50,17 +50,41 @@ function buildTextResponse(total, categoryDetected, searchTerm, priceFilter) {
   return `Encontré **${total}** producto${total !== 1 ? "s" : ""}:`;
 }
 
+// ─── Normalizar texto para comparaciones sin tildes ───────────────────────────
+function normalizeText(text) {
+  return (text || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 // ─── Detectar si el usuario quiere recomendación ──────────────────────────────
 function isRecommendationQuery(text) {
   const keywords = [
-    "recomienda", "recomiendame", "recomendación", "recomendacion",
-    "sugieres", "sugerir", "sugiere", "sugerencia", "qué me recomiendas",
-    "que me recomiendas", "para que sirve", "necesito algo para",
+    "recomienda", "recomiendame", "recomendacion",
+    "sugieres", "sugerir", "sugiere", "sugerencia", "que me recomiendas",
+    "para que sirve", "necesito algo para",
     "perforar concreto", "arreglar fuga", "fuga de agua", "reparar",
     "instalar tuber", "hacer un agujero", "para madera", "para metal"
   ];
-  const lower = text.toLowerCase();
-  return keywords.some((kw) => lower.includes(kw));
+  const normalized = normalizeText(text);
+  return keywords.some((kw) => normalized.includes(kw));
+}
+
+// ─── Detectar solicitud general de recomendación (sin producto específico) ────
+function isGenericRecommendationQuery(text) {
+  const normalized = normalizeText(text);
+  const genericPatterns = [
+    /^(me\s+)?recomienda(me)?(\s+un|\s+unos|\s+alguna|\s+algun|\s+algo)?(\s+producto|\s+productos|\s+opcion|\s+opciones)?$/,
+    /^recomendacion(\s+de\s+producto|\s+de\s+productos)?$/,
+    /^que\s+me\s+recomiendas(\s+comprar|\s+ver)?$/,
+    /^que\s+producto\s+me\s+recomiendas$/,
+    /^sugiere(me)?(\s+un|\s+algo|\s+productos?)?$/,
+  ];
+  return genericPatterns.some((regex) => regex.test(normalized));
 }
 
 // ─── Detectar si es una consulta de soporte ───────────────────────────────────
@@ -134,16 +158,115 @@ export function useChatbot() {
 
   // ── Llamada al backend ──
   const fetchProducts = useCallback(async (query) => {
-    const url = `${BACKEND_URL.replace(/\/+$/, "")}/chatbot/buscar`;
+    const url = `${(BACKEND_URL || "").replace(/\/+$/, "")}/chatbot/buscar`;
     const response = await axios.post(url, { query });
     return response.data;
   }, []);
 
   const fetchByCategory = useCallback(async (category) => {
-    const url = `${BACKEND_URL.replace(/\/+$/, "")}/chatbot/categoria/${encodeURIComponent(category)}`;
+    const url = `${(BACKEND_URL || "").replace(/\/+$/, "")}/chatbot/categoria/${encodeURIComponent(category)}`;
     const response = await axios.get(url);
     return response.data;
   }, []);
+
+  const fetchRecommendations = useCallback(async (limit = 6) => {
+    const url = `${(BACKEND_URL || "").replace(/\/+$/, "")}/chatbot/recomendaciones?limit=${limit}`;
+    const response = await axios.get(url);
+    return response.data;
+  }, []);
+
+  // ── Indicar al usuario que escriba el nombre del producto (sin búsqueda vacía) ──
+  const promptNewSearch = useCallback((isFromRetry = false) => {
+    const promptText = isFromRetry
+      ? "¡Listo! 🔎 Escribe el nombre de otro producto o palabra clave que quieras buscar (por ejemplo: **casco**, **taladro** o **codo PVC**)."
+      : "¡Con gusto te ayudo a encontrarlo! 🔎\n\nEscribe el nombre del producto que deseas buscar (por ejemplo: **casco**, **taladro**, **guantes** o **tubería**) y te mostraré las opciones disponibles.";
+
+    setMessages((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && last.type === "bot" && last.content === promptText) {
+        return prev;
+      }
+      return [
+        ...prev,
+        {
+          id: Date.now() + Math.random(),
+          type: "bot",
+          content: promptText,
+          timestamp: new Date(),
+        },
+      ];
+    });
+  }, []);
+
+  // ── Avisar al usuario si ya está en el catálogo ──
+  const notifyAlreadyInCatalog = useCallback(() => {
+    const msgText =
+      "Ya te encuentras en la sección del catálogo. 📦\n\nHe restablecido los filtros para que puedas ver todos los productos disponibles.";
+
+    setMessages((prev) => {
+      const last = prev[prev.length - 1];
+      if (last && last.type === "bot" && last.content === msgText) {
+        return prev;
+      }
+      return [
+        ...prev,
+        {
+          id: Date.now() + Math.random(),
+          type: "bot",
+          content: msgText,
+          timestamp: new Date(),
+        },
+      ];
+    });
+  }, []);
+
+  // ── Acción rápida: recomendar productos reales desde MongoDB ──
+  const quickRecommendProducts = useCallback(async () => {
+    if (isFetchingRef.current) return;
+    isFetchingRef.current = true;
+
+    addMessage({
+      type: "user",
+      content: "Recomiéndame un producto",
+      timestamp: new Date(),
+    });
+
+    setIsLoading(true);
+
+    try {
+      const data = await fetchRecommendations(6);
+      const { total, products } = data;
+
+      if (!total || !products || products.length === 0) {
+        addMessage({
+          type: "bot",
+          content: "En este momento no hay productos disponibles para recomendar. 😕\n\nPuedes consultar nuestro catálogo completo o contactar soporte.",
+          timestamp: new Date(),
+          showNoResultActions: true,
+        });
+        return;
+      }
+
+      addMessage({
+        type: "bot",
+        content: `Aquí tienes **${total}** producto${total !== 1 ? "s" : ""} disponible${total !== 1 ? "s" : ""} de nuestro catálogo que podrían interesarte 💡\n\nSi buscas algo para un proyecto en específico, dime qué tipo de producto necesitas o elige una categoría:`,
+        timestamp: new Date(),
+        products,
+        showCategoryActions: true,
+      });
+    } catch (error) {
+      console.error("Error al obtener recomendaciones:", error);
+      addMessage({
+        type: "bot",
+        content: "No pude cargar las recomendaciones en este momento. 😅\n\nPor favor, intenta de nuevo o consulta nuestro catálogo completo.",
+        timestamp: new Date(),
+        showNoResultActions: true,
+      });
+    } finally {
+      setIsLoading(false);
+      isFetchingRef.current = false;
+    }
+  }, [addMessage, fetchRecommendations]);
 
   // ── Procesar mensaje del usuario ──
   const sendMessage = useCallback(async (userText) => {
@@ -193,17 +316,42 @@ export function useChatbot() {
         return;
       }
 
+      // ── Detectar solicitud general de recomendación (sin producto específico) ──
+      if (isGenericRecommendationQuery(userText)) {
+        const data = await fetchRecommendations(6);
+        const { total, products } = data;
+
+        if (!total || !products || products.length === 0) {
+          addMessage({
+            type: "bot",
+            content: "En este momento no hay productos disponibles para recomendar. 😕\n\nPuedes intentar con otro nombre o consultar nuestro catálogo completo.",
+            timestamp: new Date(),
+            showNoResultActions: true,
+          });
+          return;
+        }
+
+        addMessage({
+          type: "bot",
+          content: `Aquí tienes **${total}** producto${total !== 1 ? "s" : ""} disponible${total !== 1 ? "s" : ""} que te pueden interesar 💡\n\nSi tienes un proyecto específico, dime qué tipo de producto buscas o elige una categoría:`,
+          timestamp: new Date(),
+          products,
+          showCategoryActions: true,
+        });
+        return;
+      }
+
       // ── Buscar en backend ──
       const data = await fetchProducts(userText);
       const { total, products, categoryDetected, searchTerm, priceFilter } = data;
 
       if (total === 0) {
         // Sin resultados
-        let noResultMsg = "No encontramos productos que coincidan con tu búsqueda. 😕\n\nPuedes intentar con otro nombre, categoría o palabra clave.";
+        let noResultMsg = "No encontré productos que coincidan con tu búsqueda. 😕\n\nPuedes intentar con otro nombre o consultar nuestro catálogo completo.";
 
-        // Si es consulta de recomendación ambigua
+        // Si es consulta de recomendación específica sin resultados exactos
         if (isRecommendationQuery(userText)) {
-          noResultMsg = "No encontré productos específicos para esa consulta. 🤔\n\nPuede que necesites productos de alguna de estas categorías. ¿Cuál te interesa explorar?";
+          noResultMsg = "No encontré productos específicos para esa consulta. 🤔\n\n¿Qué tipo de producto buscas o para qué proyecto lo necesitas? También puedes explorar estas categorías:";
           addMessage({
             type: "bot",
             content: noResultMsg,
@@ -260,7 +408,7 @@ export function useChatbot() {
       setIsLoading(false);
       isFetchingRef.current = false;
     }
-  }, [addMessage, fetchProducts]);
+  }, [addMessage, fetchProducts, fetchRecommendations]);
 
   // ── Acción rápida: buscar por categoría ──
   const quickSearchByCategory = useCallback(async (category) => {
@@ -282,7 +430,7 @@ export function useChatbot() {
       if (total === 0) {
         addMessage({
           type: "bot",
-          content: `No encontramos productos disponibles en **${category}** en este momento. 😕\n\nPuedes explorar otras categorías o contactar soporte.`,
+          content: `No encontré productos disponibles en **${category}** en este momento. 😕\n\nPuedes intentar con otro nombre, consultar nuestro catálogo completo o contactar soporte.`,
           timestamp: new Date(),
           showNoResultActions: true,
         });
@@ -299,8 +447,9 @@ export function useChatbot() {
       console.error("Error al buscar por categoría:", error);
       addMessage({
         type: "bot",
-        content: "Ocurrió un error al buscar productos. Por favor, intenta de nuevo.",
+        content: "Ocurrió un error al buscar productos. Por favor, intenta de nuevo o consulta nuestro catálogo completo.",
         timestamp: new Date(),
+        showNoResultActions: true,
       });
     } finally {
       setIsLoading(false);
@@ -318,6 +467,9 @@ export function useChatbot() {
     toggleMinimize,
     sendMessage,
     quickSearchByCategory,
+    promptNewSearch,
+    notifyAlreadyInCatalog,
+    quickRecommendProducts,
     getWhatsAppUrl,
   };
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import ChatMessage from "./ChatMessage";
 
 // ─── Indicador "escribiendo..." ───────────────────────────────────────────────
@@ -29,11 +29,16 @@ const ChatWindow = ({
   onMinimize,
   onSendMessage,
   onCategory,
+  onPromptSearch,
+  onAlreadyInCatalog,
+  onRecommend,
 }) => {
   const [inputText, setInputText] = useState("");
+  const [inputPlaceholder, setInputPlaceholder] = useState("Escribe tu consulta…");
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Scroll automático al último mensaje
   useEffect(() => {
@@ -49,11 +54,31 @@ const ChatWindow = ({
     }
   }, [isMinimized]);
 
+  const focusInput = ({ clear = false, placeholder } = {}) => {
+    if (clear) {
+      setInputText("");
+      if (inputRef.current) {
+        inputRef.current.style.height = "auto";
+      }
+    }
+    if (placeholder) {
+      setInputPlaceholder(placeholder);
+    }
+    setTimeout(() => {
+      inputRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      inputRef.current?.focus();
+    }, 100);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const text = inputText.trim();
     if (!text || isLoading) return;
     setInputText("");
+    setInputPlaceholder("Escribe tu consulta…");
+    if (inputRef.current) {
+      inputRef.current.style.height = "auto";
+    }
     onSendMessage(text);
   };
 
@@ -66,6 +91,31 @@ const ChatWindow = ({
 
   const handleNavigate = (path) => {
     navigate(path);
+  };
+
+  const handlePromptSearch = () => {
+    onPromptSearch?.(false);
+    focusInput({
+      clear: true,
+      placeholder: "Escribe el nombre del producto…",
+    });
+  };
+
+  const handleRetrySearch = () => {
+    onPromptSearch?.(true);
+    focusInput({
+      clear: true,
+      placeholder: "Escribe otro producto a buscar…",
+    });
+  };
+
+  const handleGoToCatalog = () => {
+    const isAlreadyInCatalog = location.pathname === "/";
+    navigate("/", { state: { resetCatalogFilters: Date.now() } });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (isAlreadyInCatalog) {
+      onAlreadyInCatalog?.();
+    }
   };
 
   return (
@@ -136,6 +186,10 @@ const ChatWindow = ({
                 message={msg}
                 onSendMessage={onSendMessage}
                 onCategory={onCategory}
+                onPromptSearch={handlePromptSearch}
+                onRecommend={onRecommend}
+                onRetry={handleRetrySearch}
+                onCatalog={handleGoToCatalog}
                 onNavigate={handleNavigate}
               />
             ))}
@@ -155,7 +209,7 @@ const ChatWindow = ({
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Escribe tu consulta…"
+                placeholder={inputPlaceholder}
                 rows={1}
                 maxLength={300}
                 disabled={isLoading}

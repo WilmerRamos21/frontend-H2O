@@ -18,6 +18,9 @@ const ChatbotWidget = () => {
     toggleMinimize,
     sendMessage,
     quickSearchByCategory,
+    promptNewSearch,
+    notifyAlreadyInCatalog,
+    quickRecommendProducts,
   } = useChatbot();
   useEffect(() => {
 
@@ -59,6 +62,9 @@ const ChatbotWidget = () => {
             onMinimize={toggleMinimize}
             onSendMessage={sendMessage}
             onCategory={quickSearchByCategory}
+            onPromptSearch={promptNewSearch}
+            onAlreadyInCatalog={notifyAlreadyInCatalog}
+            onRecommend={quickRecommendProducts}
           />
         </div>
       )}

@@ -1,32 +1,50 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ListProducts } from "./ListProducts";
 import { MenuOpcionesHome } from "../components/CatalogSidebarMenu";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useLocation } from "react-router-dom";
 
 export const HomePage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
-        const [filtros, setFiltros] = useState(() => {
+    const location = useLocation();
+    const lastResetRef = useRef(null);
+    const [filtros, setFiltros] = useState(() => {
         const categoriaURL = searchParams.get("category");
-        return categoriaURL
-            ? { category: categoriaURL }
-            : {};
+        const nombreURL = searchParams.get("name");
+        const initial = {};
+        if (categoriaURL && categoriaURL !== "undefined" && categoriaURL !== "null") {
+            initial.category = categoriaURL;
+        }
+        if (nombreURL && nombreURL !== "undefined" && nombreURL !== "null") {
+            initial.name = nombreURL;
+        }
+        return initial;
     });
+
+    useEffect(() => {
+        const resetToken = location.state?.resetCatalogFilters;
+        if (resetToken && resetToken !== lastResetRef.current) {
+            lastResetRef.current = resetToken;
+            setFiltros({});
+            setSearchParams({}, { replace: true });
+        }
+    }, [location.state, setSearchParams]);
+
     useEffect(() => {
         const categoriaURL = searchParams.get("category");
 
         setFiltros((filtrosActuales) => {
-            const nuevosFiltros = {...filtrosActuales}
+            const nuevosFiltros = { ...filtrosActuales };
 
             if (
-                categoriaURL && 
+                categoriaURL &&
                 categoriaURL !== "undefined" &&
                 categoriaURL !== "null"
-            ){
-                nuevosFiltros.category = categoriaURL
-            } else{
-                delete nuevosFiltros.category
+            ) {
+                nuevosFiltros.category = categoriaURL;
+            } else {
+                delete nuevosFiltros.category;
             }
-            return nuevosFiltros
+            return nuevosFiltros;
         });
     }, [searchParams]);
     const [panelAbierto, setPanelAbierto] = useState(false);

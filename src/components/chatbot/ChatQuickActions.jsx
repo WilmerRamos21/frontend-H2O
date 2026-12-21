@@ -12,21 +12,27 @@ function QuickButton({ label, onClick, variant = "default" }) {
   };
 
   return (
-    <button onClick={onClick} className={styles[variant]}>
+    <button type="button" onClick={onClick} className={styles[variant]}>
       {label}
     </button>
   );
 }
 
 // ─── Acciones de bienvenida ───────────────────────────────────────────────────
-export function WelcomeActions({ onSearch, onCategory }) {
+export function WelcomeActions({ onSearch, onPromptSearch, onCategory, onRecommend }) {
   return (
     <div className="flex flex-wrap gap-1.5 mt-2">
-      <QuickButton label="🔍 Buscar productos" onClick={() => onSearch("buscar productos")} />
+      <QuickButton
+        label="🔍 Buscar productos"
+        onClick={() => (onPromptSearch ? onPromptSearch() : onSearch?.("buscar productos"))}
+      />
       <QuickButton label="⚡ Herramientas Eléctricas" onClick={() => onCategory("Herramientas Eléctricas")} />
       <QuickButton label="🔧 Plomería" onClick={() => onCategory("Plomería")} />
       <QuickButton label="🌿 Jardinería" onClick={() => onCategory("Jardinería")} />
-      <QuickButton label="💡 Recomiéndame un producto" onClick={() => onSearch("recomendación de producto")} />
+      <QuickButton
+        label="💡 Recomiéndame un producto"
+        onClick={() => (onRecommend ? onRecommend() : onSearch?.("recomendación de producto"))}
+      />
     </div>
   );
 }
