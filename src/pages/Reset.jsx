@@ -27,7 +27,7 @@ export const Reset = () => {
             confirmPassword: dataForm.confirmpassword
         }
 
-        const data = await fetchData(`nuevopassword/${token}`, body, 'POST')
+        const data = await fetchData(`nuevo-password/${token}`, body, 'POST')
 
         if(data){
             toast.success("Contraseña actualizada correctamente")
@@ -39,7 +39,7 @@ export const Reset = () => {
 
     useEffect(() => {
         const verificarToken = async()=>{
-            const data = await fetchData(`recuperarpassword/${token}`, null, 'GET')
+            const data = await fetchData(`recuperar-password/${token}`, null, 'GET')
             if (data){
                 setTokenValido(true)
             } else{

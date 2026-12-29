@@ -29,7 +29,7 @@ const ListarUsuarios = () => {
         setLoading(true);
         try {
         const data = await fetchData(
-            `listarusuarios?page=${paginaActual}&limit=10&search=${encodeURIComponent(terminoBusqueda)}`,
+            `listar-usuarios?page=${paginaActual}&limit=10&search=${encodeURIComponent(terminoBusqueda)}`,
             null,
             "GET"
         );

@@ -68,7 +68,7 @@ export const ProfilePage = () => {
             phone: newData.phone ?? newData.telefono ?? ""
         };
         try {
-            const res = await fetchData("actualizarperfil", datosParaBackend, "PUT");
+            const res = await fetchData("actualizar-perfil", datosParaBackend, "PUT");
             if (res && res.user) {
                 toast.success("Perfil actualizado");
                 
@@ -117,7 +117,7 @@ export const ProfilePage = () => {
     const handleUpdatePassword = async (dataPass) => {
         try {
             // Usamos el ID del perfil que está en el store
-            const res = await fetchData("actualizarpassword", dataPass, "PUT");
+            const res = await fetchData("actualizar-password", dataPass, "PUT");
             if (res) {
                 toast.success(res.msg || "Contraseña actualizada");
                 return true;
@@ -130,7 +130,7 @@ export const ProfilePage = () => {
     // 6. Gestión de Email
     const handleUpdateEmail = async (dataEmail) =>{
         try{
-            const res = await fetchData("actualizarcorreo", dataEmail, "PUT")
+            const res = await fetchData("actualizar-correo", dataEmail, "PUT")
             if (res){
                 toast.success(res.msg || "Correo electrónico actualizado")
                 return true

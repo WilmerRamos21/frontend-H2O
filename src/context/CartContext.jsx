@@ -21,7 +21,7 @@ export const CartProvider = ({ children }) => {
             return 
         }
         try {
-            const res = await fetchData("contenidocarrito", null , "GET", {}, false);
+            const res = await fetchData("contenido-carrito", null , "GET", {}, false);
             if (res) setCart(res);
         } catch (error) {
             console.error("Error al obtener carrito", error);
@@ -42,7 +42,7 @@ export const CartProvider = ({ children }) => {
     };
 
     const updateQuantity = async (productId, quantity) => {
-        const res = await fetchData(`cantidadcarrito/${productId}`, { quantity }, "PUT");
+        const res = await fetchData(`cantidad-carrito/${productId}`, { quantity }, "PUT");
         if (res) getCart();
     };
 

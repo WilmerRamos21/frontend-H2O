@@ -29,7 +29,7 @@ export const AdministradorPage = () => {
         };
 
         try {
-            const res = await fetchData(`crearempleado`, datosParaBackend, "POST");
+            const res = await fetchData(`crear-empleado`, datosParaBackend, "POST");
             if (res) {
                 toast.success("¡Empleado creado con éxito!");
                 return true; 

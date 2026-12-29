@@ -10,7 +10,7 @@ export const Forgot = () => {
     const fetchData = useFetch()
 
     const sendMail = async(dataForm)=>{
-        const data = await fetchData("recuperarpassword", dataForm, 'POST')
+        const data = await fetchData("recuperar-password", dataForm, 'POST')
         if (data){
             toast.info("Verifica tu correo electrónico" ,{
             position: "top-center",

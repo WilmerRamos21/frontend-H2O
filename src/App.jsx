@@ -41,8 +41,8 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/ferreteria-h2o" element ={<LandingPage/>}/>
           <Route path="confirmar/:token" element={<Confirm/>}/>
-          <Route path='recuperarpassword' element={<Forgot/>}/>
-          <Route path='recuperarpassword/:token' element={<Reset/>}/>
+          <Route path='recuperar-password' element={<Forgot/>}/>
+          <Route path='recuperar-password/:token' element={<Reset/>}/>
           <Route path='/terminos-condiciones' element={<TermsPage/>}/>
           <Route path="/politica-privacidad" element={<PrivacyPage />} />
 
